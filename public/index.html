@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>МастерРядом — Платформа поиска специалистов и заказа бытовых услуг</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" id="brandHome">
+        <span class="brand-badge">🛠️</span>
+        <div>
+          <div class="brand-name">МастерРядом</div>
+          <div class="brand-sub">Поиск специалистов и бытовые услуги</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Основная навигация">
+        <button class="nav-btn active" data-tab="catalog">Каталог мастеров</button>
+        <button class="nav-btn" data-tab="orders">Мои заказы</button>
+        <button class="nav-btn" data-tab="analytics">Аналитика и админ</button>
+      </nav>
+
+      <div class="auth-area" id="authArea">
+        <button class="btn btn-outline" id="openAuthBtn">Войти / Регистрация</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- Вкладка 1: Каталог специалистов -->
+    <section id="tab-catalog" class="tab-panel active">
+      <div class="hero">
+        <div class="hero-copy">
+          <h1>Надёжные мастера для дома за пару кликов</h1>
+          <p>Сравнивайте рейтинг, опыт, стоимость часа и отзывы реальных клиентов — или создайте открытую заявку на биржу заказов.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="openGeneralOrderBtn">+ Разместить заявку</button>
+        </div>
+      </div>
+
+      <div class="categories-row" id="categoriesRow"></div>
+
+      <div class="filters-bar">
+        <input type="search" id="searchInput" placeholder="Поиск по имени, услуге (напр. бойлер, розетки, уборка)..." />
+        <select id="cityFilter">
+          <option value="all">Все города</option>
+          <option value="Астана">Астана</option>
+          <option value="Алматы">Алматы</option>
+          <option value="Шымкент">Шымкент</option>
+          <option value="Караганда">Караганда</option>
+        </select>
+        <select id="sortSelect">
+          <option value="rating">По рейтингу</option>
+          <option value="price_asc">Сначала дешевле</option>
+          <option value="price_desc">Сначала дороже</option>
+          <option value="experience">По стажу</option>
+        </select>
+        <label class="checkbox-pill">
+          <input type="checkbox" id="verifiedOnly" />
+          <span>Только проверенные</span>
+        </label>
+        <label class="checkbox-pill">
+          <input type="checkbox" id="availableOnly" />
+          <span>Свободны сейчас</span>
+        </label>
+      </div>
+
+      <div class="results-meta" id="resultsMeta">Загрузка специалистов...</div>
+      <div class="specialists-grid" id="specialistsGrid"></div>
+    </section>
+
+    <!-- Вкладка 2: Заказы -->
+    <section id="tab-orders" class="tab-panel hidden">
+      <div class="panel-header">
+        <div>
+          <h2>Заказы и заявки на услуги</h2>
+          <p class="muted" id="ordersHint">Войдите как Заказчик, Специалист или Администратор для управления заказами.</p>
+        </div>
+        <button class="btn btn-primary" id="createOrderFromTabBtn">+ Новый заказ</button>
+      </div>
+      <div id="ordersList" class="orders-list"></div>
+    </section>
+
+    <!-- Вкладка 3: Аналитика и администрирование -->
+    <section id="tab-analytics" class="tab-panel hidden">
+      <div class="panel-header">
+        <div>
+          <h2>Аналитика платформы и верификация мастеров</h2>
+          <p class="muted">Сводные KPI, распределение заказов по статусам и панель модерации.</p>
+        </div>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="card admin-table-card">
+        <h3>Управление верификацией специалистов</h3>
+        <div id="adminSpecialistsList" class="admin-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модальное окно авторизации -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Вход или регистрация</h3>
+        <button class="close-btn" data-close="authModal">×</button>
+      </div>
+      <div class="demo-bar">
+        <span>Быстрый демо-вход:</span>
+        <button class="btn btn-sm btn-outline demo-login" data-email="customer@demo.kz" data-pass="demo123">Заказчик</button>
+        <button class="btn btn-sm btn-outline demo-login" data-email="master@demo.kz" data-pass="demo123">Специалист</button>
+        <button class="btn btn-sm btn-outline demo-login" data-email="admin@demo.kz" data-pass="admin123">Админ</button>
+      </div>
+      <div class="auth-switch">
+        <button class="btn btn-sm active" id="modeLoginBtn">Вход</button>
+        <button class="btn btn-sm" id="modeRegisterBtn">Регистрация</button>
+      </div>
+      <form id="authForm" class="stack-form">
+        <div id="registerFields" class="stack-form hidden">
+          <label>Имя и фамилия <input type="text" id="authName" placeholder="Напр. Диас Сериков" /></label>
+          <label>Город
+            <select id="authCity">
+              <option value="Астана">Астана</option>
+              <option value="Алматы">Алматы</option>
+              <option value="Шымкент">Шымкент</option>
+              <option value="Караганда">Караганда</option>
+            </select>
+          </label>
+          <label>Роль
+            <select id="authRole">
+              <option value="customer">Заказчик услуг</option>
+              <option value="specialist">Специалист (мастер)</option>
+            </select>
+          </label>
+        </div>
+        <label>Email <input type="email" id="authEmail" required placeholder="name@example.kz" /></label>
+        <label>Пароль <input type="password" id="authPassword" required placeholder="Минимум 4 символа" /></label>
+        <button type="submit" class="btn btn-primary">Продолжить</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно профиля специалиста -->
+  <div id="specialistModal" class="modal hidden">
+    <div class="modal-card modal-wide" id="specialistModalBody"></div>
+  </div>
+
+  <!-- Модальное окно оформления заказа -->
+  <div id="orderModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="orderModalTitle">Оформить заказ</h3>
+        <button class="close-btn" data-close="orderModal">×</button>
+      </div>
+      <form id="orderForm" class="stack-form">
+        <input type="hidden" id="orderSpecialistId" />
+        <label>Категория услуги
+          <select id="orderCategory" required></select>
+        </label>
+        <label>Краткий заголовок <input type="text" id="orderTitle" required placeholder="Напр. Замена смесителя на кухне" /></label>
+        <label>Подробное описание <textarea id="orderDesc" rows="3" placeholder="Опишите проблему, материалы и удобное время..."></textarea></label>
+        <div class="two-col">
+          <label>Город
+            <select id="orderCity">
+              <option value="Астана">Астана</option>
+              <option value="Алматы">Алматы</option>
+              <option value="Шымкент">Шымкент</option>
+              <option value="Караганда">Караганда</option>
+            </select>
+          </label>
+          <label>Желаемая дата <input type="date" id="orderDate" required /></label>
+        </div>
+        <div class="two-col">
+          <label>Адрес <input type="text" id="orderAddress" required placeholder="Улица, дом, квартира" /></label>
+          <label>Бюджет (₸) <input type="number" id="orderBudget" min="1000" step="500" required value="10000" /></label>
+        </div>
+        <button type="submit" class="btn btn-primary">Отправить заявку</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

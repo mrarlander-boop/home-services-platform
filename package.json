@@ -1,0 +1,19 @@
+{
+  "name": "home-services-platform",
+  "version": "1.0.0",
+  "description": "Веб-платформа для поиска специалистов и заказа бытовых услуг (ПМ05 Проектирование программного обеспечения)",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "keywords": [
+    "home-services",
+    "marketplace",
+    "nodejs",
+    "rest-api",
+    "spa"
+  ],
+  "license": "MIT"
+}
